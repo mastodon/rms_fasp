@@ -10,7 +10,7 @@ class MediaFile < ApplicationRecord
   validates :width, numericality: { only_integer: true, greater_than: 0, allow_nil: true }
   validates :height, numericality: { only_integer: true, greater_than: 0, allow_nil: true }
 
-  def s3_url
-    "s3://#{ENV.fetch("S3_BUCKET")}/#{id}"
+  def s3_url(ext)
+    "s3://#{ENV.fetch("S3_BUCKET")}/#{id}.#{ext}"
   end
 end

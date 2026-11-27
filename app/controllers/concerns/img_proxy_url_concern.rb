@@ -25,7 +25,7 @@ module ImgProxyUrlConcern
     storage = StorageRequest.find_by(media_file_id: params[:id])
     raise ActiveRecord::RecordNotFound unless storage && storage.state == "ok"
 
-    file_url = storage.media_file.s3_url
+    file_url = storage.media_file.s3_url(params[:ext])
     raise FaspBase::Error unless file_url
     path = build_path_with_signature(file_url)
     raise FaspBase::Error unless file_url
@@ -44,8 +44,8 @@ module ImgProxyUrlConcern
 
 
   def build_path_with_signature(file_url)
-    salt = ENV.fetch("IMGPROXY_SALT")
-    key = ENV.fetch("IMGPROXY_KEY")
+    salt = [ ENV.fetch("IMGPROXY_SALT") ].pack("H*")
+    key = [ ENV.fetch("IMGPROXY_KEY") ].pack("H*")
     raise FaspBase::Error unless salt && key
 
     @encoded_source_url = Base64.urlsafe_encode64(file_url).tr("=", "")
