@@ -24,7 +24,6 @@ module UrlConcern
   def parse_url_request
     # do we need to check the state of the storage request here? or is it safe
     # to assume, when something is stored in MediaFile, it's public?
-    # join mediafile when blurhash is handeled
     storage = StorageRequest.find_by(media_file_id: params[:id])
     raise ActiveRecord::RecordNotFound unless storage && storage.state == "ok"
 
