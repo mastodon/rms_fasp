@@ -30,8 +30,11 @@ module UrlConcern
 
     url = "s3://#{ENV.fetch("S3_BUCKET")}/#{params[:id]}"
     method_params = {}
-    method_params[:crop] = request.params[:crop] if request.params[:crop].present?
-    method_params[:resize] = request.params[:resize] if request.params[:resize].present?
+    if request.params[:crop].present? && request.params[:crop] == "smart"
+      # default is ce:0:0
+      method_params[:gravity] = "sm"
+    end
+    method_params[:resizing_type] = request.params[:resize] if request.params[:resize].present?
 
     # how do we decide what has precedence?
     format = request.headers["Accept"].split("/")[1] if request.headers["Accept"].is_a?(String)
