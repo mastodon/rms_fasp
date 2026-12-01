@@ -24,9 +24,9 @@ module UrlConcern
   end
 
   def parse_url_request
-    StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
+    storage = StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
 
-    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{params[:id]}"
+    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{storage.media_file_id}"
     imgproxy_options = {}
     imgproxy_options[:format] = request.params[:ext] if request.params[:ext].present?
 
