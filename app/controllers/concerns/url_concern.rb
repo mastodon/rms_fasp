@@ -15,7 +15,6 @@ module UrlConcern
     url.query_values = url.query_values.except("sig")
     url_string = url.display_uri.to_s
 
-    public_pem = server.public_key_pem
     public_key = server.public_key
     digest = Digest::SHA256.base64digest(url_string)
     return false unless public_key.verify(nil, sig, digest)
