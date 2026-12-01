@@ -1,9 +1,11 @@
 module UrlConcern
   extend ActiveSupport::Concern
 
-  def verify_signature_parameter
+  private
+
+  def signature_parameter_valid?
     url = Addressable::URI.parse(request.url)
-    raise FaspBase::Error unless url.query_values && url.query_values["sig"]
+    return false unless url.query_values && url.query_values["sig"]
 
     encoded_sig = url.query_values["sig"]
     sig = Base64.decode64(encoded_sig)
@@ -14,43 +16,27 @@ module UrlConcern
     url_string = url.display_uri.to_s
 
     public_pem = server.public_key_pem
-    public_key = OpenSSL::PKey.read(public_pem)
+    public_key = server.public_key
     digest = Digest::SHA256.base64digest(url_string)
-    raise FaspBase::Error unless public_key.verify(nil, sig, digest)
+    return false unless public_key.verify(nil, sig, digest)
 
     true
   end
 
   def parse_url_request
-    # do we need to check the state of the storage request here? or is it safe
-    # to assume, when something is stored in MediaFile, it's public?
-    storage = StorageRequest.find_by(media_file_id: params[:id])
-    raise ActiveRecord::RecordNotFound unless storage && storage.state == "ok"
+    StorageRequest.ok.find_by!(media_file_id: params[:id], fasp_base_server_id: server.id)
 
     url = "s3://#{ENV.fetch("S3_BUCKET")}/#{params[:id]}"
-    method_params = {}
-    if request.params[:crop].present? && request.params[:crop] == "smart"
-      # default is ce:0:0
-      method_params[:gravity] = "sm"
-    end
-    method_params[:resizing_type] = request.params[:resize] if request.params[:resize].present?
-
-    # how do we decide what has precedence?
-    format = request.headers["Accept"].split("/")[1] if request.headers["Accept"].is_a?(String)
-    ext_param = request.params[:ext] if request.params[:ext].present?
-    method_params[:format] = ext_param || format
+    imgproxy_options = {}
+    imgproxy_options[:format] = request.params[:ext] if request.params[:ext].present?
 
     Imgproxy.url_for(
       url,
-      method_params
+      imgproxy_options
     )
   end
 
-  private
-
   def server
-    return unless request.params["namespace"].present?
-
-    FaspBase::Server.find_by(namespace: request.params["namespace"])
+    @server ||= FaspBase::Server.find_by!(namespace: request.params["namespace"])
   end
 end

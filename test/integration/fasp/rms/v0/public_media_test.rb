@@ -20,7 +20,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     sig = create_signature
     get fasp_rms_path(id: file_id, namespace: "mastodon-example-com", ext: "png", any: any, sig: sig, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
-    assert_redirected_to  "http://localhost:8080/aHu_TURaHfY6ZF3MDwV2bH9-xCLrsgfXfPgFk5m_mEQ/rt:fit/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
+    assert_redirected_to  "http://localhost:8080/Qb-vPRGOowynBtJpn9JK_quPUgar2xncdUL0AkRMbHg/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
   end
 
   test "valid request without :any path segment" do

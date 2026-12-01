@@ -6,6 +6,6 @@ Imgproxy.configure do |config|
   config.salt = ENV.fetch("IMGPROXY_SALT")
   # encode url before sending image proxy request
   config.base64_encode_urls = true
-  # when storage is in s3
+  # for storage is in s3
   config.use_s3_urls = true
 end
