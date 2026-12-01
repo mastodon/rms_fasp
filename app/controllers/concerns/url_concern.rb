@@ -29,6 +29,20 @@ module UrlConcern
     imgproxy_options = {}
     imgproxy_options[:format] = request.params[:ext] if request.params[:ext].present?
 
+    if params[:any].present?
+      params_array = params[:any].split("/")
+      if params_array[0] == "thumbnail"
+        imgproxy_options[:width] = params_array[1] if params_array[1].present?
+        imgproxy_options[:height] = params_array[2] if params_array[2].present?
+        imgproxy_options[:resizing_type] = request.params[:resize] if request.params[:resize].present?
+
+        if request.params[:crop].present? && request.params[:crop] == "smart"
+          # default is ce:0:0
+          imgproxy_options[:gravity] = "sm"
+        end
+      end
+    end
+
     Imgproxy.url_for(
       url,
       imgproxy_options

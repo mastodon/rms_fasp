@@ -20,7 +20,18 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     sig = create_signature
     get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", ext: "png", any: any, sig: sig, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
-    assert_redirected_to  "http://localhost:8080/Qb-vPRGOowynBtJpn9JK_quPUgar2xncdUL0AkRMbHg/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
+    assert_redirected_to  "http://localhost:8080/jpgbPfXNQ9KrkzcqrtTyKdUhDYJ11Ag56GlV7Cs2TCk/rt:fit/w:500/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
+  end
+
+  test "valid request with all possible options" do
+    storage_request_id = storage_requests(:accepted).id
+    any = "thumbnail/500/100"
+    params = { crop: "smart", resize: "fit" }
+    @url = "http://www.example.com/fasp/rms/mastodon-example-com/#{storage_request_id}/#{any}.png?crop=smart&resize=fit"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", ext: "png", any: any, sig: sig, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/0sBZSOs_ySOyL5JYEhSFSDr_aldXgjvU2MKDreWZOAg/rs:fit:500:100/g:sm/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
   end
 
   test "valid request without :any path segment" do
