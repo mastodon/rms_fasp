@@ -6,7 +6,7 @@ one:
   media_file: photo
   file_url: https://fedi.example.com/images/1.jpg
   state: 3
-  rejection_reason: "RE001"
+  rejection_reason: private
 
 accepted:
   fasp_base_server: mastodon_server

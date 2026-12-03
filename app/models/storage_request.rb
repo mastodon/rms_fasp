@@ -1,10 +1,10 @@
 class StorageRequest < ApplicationRecord
   REJECTION_RESPONSE_MAP = {
-    RE001: "The ActivityPub object is not public",
-    RE002: "The media URL doesn't belong to the ActivityPub object",
-    RE003: "The ActivityPub object can't be reached",
-    RE004: "Content type not supported",
-    RE900: "Other reason"
+    private: "The ActivityPub object is not public",
+    unrelated: "The media URL doesn't belong to the ActivityPub object",
+    unreachable: "The ActivityPub object can't be reached",
+    unsupported: "Content type not supported",
+    other: "Other reason"
   }.freeze
 
   belongs_to :fasp_base_server, class_name: "FaspBase::Server"
