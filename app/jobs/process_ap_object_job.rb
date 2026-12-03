@@ -7,11 +7,11 @@ class ProcessApObjectJob < ApplicationJob
     if @ap_object.public? || public_object_with_media?
       accept_storage_requests_if_plausible
     else
-      reject_storage_requests!("RE001")
+      reject_storage_requests!("private")
     end
   rescue HTTPX::HTTPError => e
     if e.status.in?(400...500)
-      reject_storage_requests!("RE003")
+      reject_storage_requests!("unreachable")
     else
       raise e
     end
@@ -61,7 +61,7 @@ class ProcessApObjectJob < ApplicationJob
       if @ap_object.media_urls.include?(storage_request.file_url)
         ProcessStorageRequestJob.perform_later(storage_request)
       else
-        storage_request.reject!("RE002")
+        storage_request.reject!("unrelated")
       end
     end
   end
