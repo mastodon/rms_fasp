@@ -7,3 +7,10 @@ mastodon_server:
   registration_completion_uri: "https://mastodon.example.com/admin/fasps"
   namespace: mastodon-example-com
 
+example_server:
+  user: mastodon_admin
+  base_url: "https://www.example.com/api/fasp"
+  fasp_remote_id: "testfasp2345"
+  fasp_private_key_pem: <%= OpenSSL::PKey.generate_key('ed25519').private_to_pem.dump %>
+  registration_completion_uri: "https://www.example.com/admin/fasps"
+  namespace: www-example-com

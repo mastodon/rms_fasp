@@ -13,3 +13,10 @@ avatar:
   content_type: image/png
   width: 32
   height: 32
+
+single_media:
+  file_size: 100
+  sha512: e34796c560b676480acbf13b8272440de01dd0526a13afe7be00abcfb81808f18c3939d5dc863622e7a327ca701b9697c16e0bc8978aada8215f6cebd1a4e31b
+  content_type: image/jpeg
+  width: 100
+  height: 50

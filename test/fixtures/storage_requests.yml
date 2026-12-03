@@ -15,6 +15,13 @@ accepted:
   file_url: https://fedi.example.com/images/1.jpg
   state: 2
 
+example_accepted:
+  fasp_base_server: example_server
+  ap_object: public
+  media_file: avatar
+  file_url: https://fedi.example.com/images/1.jpg
+  state: 2
+
 successful_stored:
   fasp_base_server: mastodon_server
   ap_object: public
@@ -35,3 +42,10 @@ enqueued:
   media_file: avatar
   file_url: https://fedi.example.com/images/1.jpg
   state: 0
+
+single_accepted:
+  fasp_base_server: example_server
+  ap_object: single_public
+  media_file: single_media
+  file_url: https://single.example.com/images/1.jpg
+  state: 2

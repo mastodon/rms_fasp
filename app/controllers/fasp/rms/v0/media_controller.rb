@@ -8,7 +8,24 @@ module Fasp
           render json: media_response_object
         end
 
+        def destroy
+          return unless @storage_request
+
+          file_id = @storage_request.media_file_id
+          if StorageRequest.where(media_file_id: file_id).count == 1
+            @storage_request.destroy!
+            @storage_request.media_file.destroy!
+            @storage_request.ap_object.destroy! if @storage_request.ap_object.media_urls.count == 1
+          else
+            @storage_request.destroy!
+          end
+        end
+
         private
+
+        def s3_client
+          ActiveStorage::Blob.service.client
+        end
 
         def media_response_object
           case @storage_request.state

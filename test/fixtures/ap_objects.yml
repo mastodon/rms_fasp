@@ -12,3 +12,9 @@ private:
   public: false
   media_urls:
     - https://fedi.example.com/images/3.png
+
+single_public:
+  uri: https://fedi.example.com/posts/3
+  public: true
+  media_urls:
+    - https://single.example.com/images/1.jpg
