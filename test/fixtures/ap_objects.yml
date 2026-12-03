@@ -14,7 +14,7 @@ private:
   media_urls:
     - https://fedi.example.com/images/3.png
 
-single_public:
+once_referenced_public:
   uri: https://fedi.example.com/posts/3
   public: true
   media_urls:

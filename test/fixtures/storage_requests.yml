@@ -43,10 +43,10 @@ enqueued:
   file_url: https://fedi.example.com/images/1.jpg
   state: 0
 
-single_accepted:
+once_referenced_accepted:
   fasp_base_server: example_server
-  ap_object: single_public
-  media_file: single_media
+  ap_object: once_referenced_public
+  media_file: only_once_referenced
   file_url: https://single.example.com/images/1.jpg
   state: 2
 
