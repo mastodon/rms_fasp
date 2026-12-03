@@ -44,12 +44,6 @@ module Fasp
 
         def media_file = @storage_request.media_file
 
-        def rejection_reason
-          return unless @storage_request.rejection_reason
-
-          MediaFile::REJECTION_RESPONSE_MAP[@storage_request.rejection_reason.to_sym]
-        end
-
         def shared_response_base
           {
             id: @storage_request.id,
@@ -80,7 +74,7 @@ module Fasp
           shared_response_base.merge({
            reason: {
              code: @storage_request.rejection_reason,
-             message: rejection_reason
+             message: @storage_request.rejection_reason_message
            }
           })
         end

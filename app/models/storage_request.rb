@@ -1,4 +1,12 @@
 class StorageRequest < ApplicationRecord
+  REJECTION_RESPONSE_MAP = {
+    private: "The ActivityPub object is not public",
+    unrelated: "The media URL doesn't belong to the ActivityPub object",
+    unreachable: "The ActivityPub object can't be reached",
+    unsupported: "Content type not supported",
+    other: "Other reason"
+  }.freeze
+
   belongs_to :fasp_base_server, class_name: "FaspBase::Server"
   belongs_to :ap_object
   belongs_to :media_file, optional: true
@@ -7,4 +15,13 @@ class StorageRequest < ApplicationRecord
 
   validates :file_url, presence: true
   validates :rejection_reason, presence: { if: :rejected? }
+
+  def reject!(reason)
+    self.rejection_reason = reason
+    rejected!
+  end
+
+  def rejection_reason_message
+    REJECTION_RESPONSE_MAP[rejection_reason.to_sym]
+  end
 end
