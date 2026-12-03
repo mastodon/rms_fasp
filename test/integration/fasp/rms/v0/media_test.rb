@@ -70,9 +70,6 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
   test "successful deletion of a storage request and leave media file for other storage requests untouched" do
     server = fasp_base_servers(:example_server)
     storage_success = storage_requests(:example_accepted)
-    file_id = storage_success.media_file_id
-    ap_id = storage_success.ap_object_id
-
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
     authenticated_headers["RMS-Delete-Reason"] = "DE001"
 
@@ -80,25 +77,22 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
 
     assert_response :no_content
     assert_nil StorageRequest.find_by(id: storage_success.id)
-    assert MediaFile.find_by(id: file_id).present? == true
-    assert ApObject.find_by(id: ap_id).present? == true
+    assert MediaFile.find_by(id: storage_success.media_file_id).present? == true
+    assert ApObject.find_by(id: storage_success.ap_object_id).present? == true
   end
 
-  test "successful deletion of a storage request and media file when it's the only related object left" do
+  test "successful deletion of a storage request, ap object and media file when it's the only related object left" do
     server = fasp_base_servers(:example_server)
-    single_success = storage_requests(:once_referenced_accepted)
-    file_id = single_success.media_file_id
-    ap_id = single_success.ap_object_id
-
-    authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(single_success.id), "")
+    storage_success = storage_requests(:once_referenced_accepted)
+    authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
     authenticated_headers["RMS-Delete-Reason"] = "DE001"
 
-    delete fasp_rms_v0_medium_path(single_success.id), as: :json, headers: authenticated_headers
+    delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
 
     assert_response :no_content
-    assert_nil StorageRequest.find_by(id: single_success.id)
-    assert_nil MediaFile.find_by(id: file_id)
-    assert_nil ApObject.find_by(id: ap_id)
+    assert_nil StorageRequest.find_by(id: storage_success.id)
+    assert_nil MediaFile.find_by(id: storage_success.media_file_id)
+    assert_nil ApObject.find_by(id: storage_success.ap_object_id)
   end
 
   private
