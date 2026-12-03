@@ -11,6 +11,8 @@ module Fasp
         def destroy
           return unless @storage_request
 
+          delete_from_s3(@storage_request.media_file_id)
+
           if StorageRequest.where(media_file_id: @storage_request.media_file_id).count == 1
             StorageRequest.transaction do
               @storage_request.destroy!
@@ -24,8 +26,22 @@ module Fasp
 
         private
 
+        def delete_from_s3(file_id)
+          s3_client.delete_object(
+            bucket: ENV.fetch("S3_BUCKET"),
+            key: file_id.to_s
+          )
+        end
+
+        def credentials
+          @credentials ||= Aws::Credentials.new(ENV.fetch("AWS_ACCESS_KEY_ID"), ENV.fetch("AWS_SECRET_ACCESS_KEY"))
+        end
+
         def s3_client
-          ActiveStorage::Blob.service.client
+          @s3_client ||= Aws::S3::Client.new(
+            region: ENV.fetch("AWS_REGION"),
+            credentials: credentials,
+          )
         end
 
         def media_response_object

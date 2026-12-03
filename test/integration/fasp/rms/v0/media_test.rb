@@ -73,9 +73,14 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
     authenticated_headers["RMS-Delete-Reason"] = "DE001"
 
-    delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
+    s3 = Aws::S3::Client.new(stub_responses: true)
+    s3.stub_responses(:delete_object, { delete_marker: false })
+    Aws::S3::Client.stub :new, s3 do
+      delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
+    end
 
     assert_response :no_content
+    assert_equal :delete_object, s3.api_requests.first[:operation_name]
     assert_nil StorageRequest.find_by(id: storage_success.id)
     assert MediaFile.find_by(id: storage_success.media_file_id).present? == true
     assert ApObject.find_by(id: storage_success.ap_object_id).present? == true
@@ -87,7 +92,10 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
     authenticated_headers["RMS-Delete-Reason"] = "DE001"
 
-    delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
+    s3 = Aws::S3::Client.new(stub_responses: true)
+    Aws::S3::Client.stub :new, s3 do
+      delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
+    end
 
     assert_response :no_content
     assert_nil StorageRequest.find_by(id: storage_success.id)
