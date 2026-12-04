@@ -20,3 +20,11 @@ only_once_referenced:
   content_type: image/jpeg
   width: 100
   height: 50
+
+# test/fixtures/files/masti.png
+masti:
+  file_size: 1298148
+  content_type: image/png
+  width: 1115
+  height: 1116
+  sha512: 899fe2407dd4f295078965c4329dae57972ed7458f1759842f6f5d56e95fb5875e050e51178460686edc27b1457a717e33b4423e48c25dfbae4857511bec3161

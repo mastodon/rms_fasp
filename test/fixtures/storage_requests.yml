@@ -32,8 +32,7 @@ processing:
 enqueued:
   fasp_base_server: mastodon_server
   ap_object: public
-  media_file: avatar
-  file_url: https://fedi.example.com/images/1.jpg
+  file_url: https://fedi.example.com/images/1.png
   state: 0
 
 once_referenced_accepted:
