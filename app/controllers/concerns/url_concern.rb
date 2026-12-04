@@ -5,18 +5,14 @@ module UrlConcern
 
   def signature_parameter_valid?
     url = Addressable::URI.parse(request.url)
-    return false unless url.query_values && url.query_values["sig"]
-
-    encoded_sig = url.query_values["sig"]
-    sig = Base64.decode64(encoded_sig)
-    # editing query_values with addressable returns sorted query parameters
-    # upper case letters come before lower case letters
-    # like "https://www.example.com/query?X=1&Y=2&a=3%b=4"
-    url.query_values = url.query_values.except("sig")
+    url.path = "/rms/#{request.params['namespace']}/#{request.params['id']}"
+    encoded_sig = request.params["sig"]
+    sig = Base64.urlsafe_decode64(encoded_sig)
+    url.query_values = {}
     url_string = url.display_uri.to_s
 
     public_key = server.public_key
-    digest = Digest::SHA256.base64digest(url_string)
+    digest = Digest::SHA256.digest(url_string)
     return false unless public_key.verify(nil, sig, digest)
 
     true
@@ -31,15 +27,15 @@ module UrlConcern
 
     if params[:any].present?
       params_array = params[:any].split("/")
-      if params_array[0] == "thumbnail"
-        imgproxy_options[:width] = params_array[1] if params_array[1].present?
-        imgproxy_options[:height] = params_array[2] if params_array[2].present?
-        imgproxy_options[:resizing_type] = request.params[:resize] if request.params[:resize].present?
-
-        if request.params[:crop].present? && request.params[:crop] == "smart"
-          # default is ce:0:0
-          imgproxy_options[:gravity] = "sm"
-        end
+      if params_array[1] == "thumbnail"
+        # currently just translates requested width and height to imageproxy, not picking best preset
+        imgproxy_options[:width] = request.params["wh"] if request.params["wh"].present?
+        imgproxy_options[:height] = request.params["hh"] if request.params["hh"].present?
+        # elsif params_array[1] == "placeholder"
+        #   # need to add blurhash and thumbhash to media_files table
+        #   # and create those representations on save
+        #   storage.media_file.blurhash if params_array[2] == "blurhash"
+        #   storage.media_file.thumbhash if params_array[2] == "thumbhash"
       end
     end
 
