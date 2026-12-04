@@ -14,8 +14,8 @@ Rails.application.routes.draw do
 
         resource :namespace, only: :show
       end
-      # GET /rms/:namespace/:id.:ext?sig=:sig
-      get ":namespace/:id(/*any).:ext", to: "v0/public_media#show", format: false
+      # GET /rms/:namespace/:id/:sig.:ext
+      get ":namespace/:id/:sig(/*any).:ext", to: "v0/public_media#show", format: false
     end
   end
 
