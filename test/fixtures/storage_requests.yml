@@ -29,6 +29,13 @@ processing:
   file_url: https://fedi.example.com/images/1.jpg
   state: 1
 
+once_referenced_accepted:
+  fasp_base_server: mastodon_server
+  ap_object: once_referenced_public
+  media_file: only_once_referenced
+  file_url: https://single.example.com/images/1.jpg
+  state: 2
+
 enqueued:
   fasp_base_server: mastodon_server
   ap_object: public

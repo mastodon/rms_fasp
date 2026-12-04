@@ -6,4 +6,3 @@ mastodon_server:
   fasp_private_key_pem: <%= OpenSSL::PKey.generate_key('ed25519').private_to_pem.dump %>
   registration_completion_uri: "https://mastodon.example.com/admin/fasps"
   namespace: mastodon-example-com
-

@@ -8,6 +8,21 @@ module Fasp
           render json: media_response_object
         end
 
+        def destroy
+          return unless @storage_request
+
+          @storage_request.media_file.s3_object.delete
+          if StorageRequest.where(media_file_id: @storage_request.media_file_id).count == 1
+            StorageRequest.transaction do
+              @storage_request.destroy!
+              @storage_request.media_file.destroy!
+              @storage_request.ap_object.destroy! if @storage_request.ap_object.media_urls.count == 1
+            end
+          else
+            @storage_request.destroy!
+          end
+        end
+
         private
 
         def media_response_object
@@ -22,7 +37,7 @@ module Fasp
         end
 
         def set_storage_request
-          @storage_request = StorageRequest.find(params[:id])
+          @storage_request = StorageRequest.find_by!(id: params[:id], fasp_base_server_id: current_server.id)
         end
 
         def media_file = @storage_request.media_file
