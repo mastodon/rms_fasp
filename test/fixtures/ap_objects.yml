@@ -4,7 +4,7 @@ public:
   uri: https://fedi.example.com/posts/1
   public: true
   media_urls:
-    - https://fedi.example.com/images/1.jpg
+    - https://fedi.example.com/images/1.png
     - https://fedi.example.com/images/2.jpg
     - https://fedi.example.com/images/3.jpg
 
