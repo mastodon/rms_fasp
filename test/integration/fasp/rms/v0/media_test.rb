@@ -69,18 +69,17 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
 
   test "successful deletion of a storage request and leave media file for other storage requests untouched" do
     server = fasp_base_servers(:mastodon_server)
-    storage_success = storage_requests(:accepted)
+    storage_success = storage_requests(:successful_stored)
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
     authenticated_headers["RMS-Delete-Reason"] = "DE001"
 
-    s3 = Aws::S3::Client.new(stub_responses: true)
-    s3.stub_responses(:delete_object, { delete_marker: false })
-    Aws::S3::Client.stub :new, s3 do
+    s3 = Aws::S3::Object.new(ENV["S3_BUCKET"], storage_success.id.to_s, stub_responses: true)
+    Aws::S3::Object.stub :new, s3 do
       delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
     end
 
     assert_response :no_content
-    assert_equal :delete_object, s3.api_requests.first[:operation_name]
+    assert_equal :delete_object, s3.client.api_requests.first[:operation_name]
     assert_nil StorageRequest.find_by(id: storage_success.id)
     assert MediaFile.find_by(id: storage_success.media_file_id).present? == true
     assert ApObject.find_by(id: storage_success.ap_object_id).present? == true
