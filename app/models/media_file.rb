@@ -1,4 +1,5 @@
 class MediaFile < ApplicationRecord
+  DELETION_REASONS = %w[deleted defederated moderated other]
   has_many :storage_requests
 
   validates :file_size,

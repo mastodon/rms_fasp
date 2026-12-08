@@ -71,7 +71,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     server = fasp_base_servers(:mastodon_server)
     storage_success = storage_requests(:successful_stored)
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
-    authenticated_headers["RMS-Delete-Reason"] = "DE001"
+    authenticated_headers["RMS-Delete-Reason"] = "defederated"
 
     s3 = Aws::S3::Object.new(ENV["S3_BUCKET"], storage_success.id.to_s, stub_responses: true)
     Aws::S3::Object.stub :new, s3 do
@@ -79,17 +79,34 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :no_content
-    assert_equal :delete_object, s3.client.api_requests.first[:operation_name]
+    assert_empty s3.client.api_requests
     assert_nil StorageRequest.find_by(id: storage_success.id)
     assert MediaFile.find_by(id: storage_success.media_file_id).present? == true
     assert ApObject.find_by(id: storage_success.ap_object_id).present? == true
+  end
+
+  test "successful deletion of a storage request and related entries, when deletion reason is 'deleted' (original file has been deleted)" do
+    server = fasp_base_servers(:mastodon_server)
+    storage_success = storage_requests(:accepted_image_2)
+    authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
+    authenticated_headers["RMS-Delete-Reason"] = "deleted"
+
+    s3 = Aws::S3::Object.new(ENV["S3_BUCKET"], storage_success.id.to_s, stub_responses: true)
+    Aws::S3::Object.stub :new, s3 do
+      delete fasp_rms_v0_medium_path(storage_success.id), as: :json, headers: authenticated_headers
+    end
+
+    assert_response :no_content
+    assert_nil StorageRequest.find_by(id: storage_success.id)
+    assert_nil MediaFile.find_by(id: storage_success.media_file_id)
+    assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, ["https://fedi.example.com/images/1.png"]
   end
 
   test "successful deletion of a storage request, ap object and media file when it's the only related object left" do
     server = fasp_base_servers(:mastodon_server)
     storage_success = storage_requests(:once_referenced_accepted)
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
-    authenticated_headers["RMS-Delete-Reason"] = "DE001"
+    authenticated_headers["RMS-Delete-Reason"] = "defederated"
 
     s3 = Aws::S3::Client.new(stub_responses: true)
     Aws::S3::Client.stub :new, s3 do

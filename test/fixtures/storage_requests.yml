@@ -15,6 +15,20 @@ accepted:
   file_url: https://fedi.example.com/images/1.jpg
   state: 2
 
+accepted_image_2:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_two_urls
+  media_file: image_2
+  file_url: https://fedi.example.com/images/2.jpg
+  state: 2
+
+another_image_2:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_image_2
+  media_file: image_2
+  file_url: https://fedi.example.com/images/2.jpg
+  state: 2
+
 successful_stored:
   fasp_base_server: mastodon_server
   ap_object: public

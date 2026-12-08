@@ -9,14 +9,27 @@ module Fasp
         end
 
         def destroy
-          return unless @storage_request
-
-          @storage_request.media_file.s3_object.delete
-          if StorageRequest.where(media_file_id: @storage_request.media_file_id).count == 1
+          if StorageRequest.where(file_url: @storage_request.file_url).count == 1
             StorageRequest.transaction do
+              @storage_request.media_file.s3_object.delete
               @storage_request.destroy!
               @storage_request.media_file.destroy!
               @storage_request.ap_object.destroy! if @storage_request.ap_object.media_urls.count == 1
+            end
+          elsif original_file_deleted?
+            StorageRequest.transaction do
+              @storage_request.media_file.s3_object.delete
+              storage_requests = StorageRequest.where(file_url: @storage_request.file_url)
+              storage_requests.map(&:destroy!)
+              storage_requests.map(&:media_file).map(&:destroy!)
+              storage_requests.map(&:ap_object).each do |ap_object|
+                if ap_object.media_urls.count == 1
+                  ap_object.destroy!
+                else
+                  ap_object.media_urls.delete(@storage_request.file_url)
+                  ap_object.save
+                end
+              end
             end
           else
             @storage_request.destroy!
@@ -24,6 +37,10 @@ module Fasp
         end
 
         private
+
+        def original_file_deleted?
+          request.headers["RMS-Delete-Reason"] == MediaFile::DELETION_REASONS[0]
+        end
 
         def media_response_object
           case @storage_request.state
