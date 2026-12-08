@@ -99,7 +99,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_nil StorageRequest.find_by(id: storage_success.id)
     assert_nil MediaFile.find_by(id: storage_success.media_file_id)
-    assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, ["https://fedi.example.com/images/1.png"]
+    assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, [ "https://fedi.example.com/images/1.png" ]
   end
 
   test "successful deletion of a storage request, ap object and media file when it's the only related object left" do
