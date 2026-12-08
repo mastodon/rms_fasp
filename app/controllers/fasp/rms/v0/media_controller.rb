@@ -9,19 +9,26 @@ module Fasp
         end
 
         def destroy
-          if StorageRequest.where(file_url: @storage_request.file_url).count == 1
+          if StorageRequest.where(media_file_id: @storage_request.media_file_id).count == 1
             StorageRequest.transaction do
               @storage_request.media_file.s3_object.delete
               @storage_request.destroy!
               @storage_request.media_file.destroy!
-              @storage_request.ap_object.destroy! if @storage_request.ap_object.media_urls.count == 1
+              if @storage_request.ap_object.media_urls.count == 1
+                @storage_request.ap_object.destroy!
+              else
+                @storage_request.ap_object.media_urls.delete(@storage_request.file_url)
+                @storage_request.ap_object.save
+              end
             end
           elsif original_file_deleted?
             StorageRequest.transaction do
-              @storage_request.media_file.s3_object.delete
               storage_requests = StorageRequest.where(file_url: @storage_request.file_url)
+              # the same medium could be uploaded to different urls and be deduplicated on sha512 match
+              no_duplicates = StorageRequest.where(media_file_id: @storage_request.media_file_id).to_a == storage_requests.to_a
+              @storage_request.media_file.s3_object.delete if no_duplicates
               storage_requests.map(&:destroy!)
-              storage_requests.map(&:media_file).map(&:destroy!)
+              storage_requests.map(&:media_file).map(&:destroy!) if no_duplicates
               storage_requests.map(&:ap_object).each do |ap_object|
                 if ap_object.media_urls.count == 1
                   ap_object.destroy!
@@ -32,7 +39,15 @@ module Fasp
               end
             end
           else
-            @storage_request.destroy!
+            StorageRequest.transaction do
+              @storage_request.destroy!
+              if @storage_request.ap_object.media_urls.count == 1
+                @storage_request.ap_object.destroy!
+              else
+                @storage_request.ap_object.media_urls.delete(@storage_request.file_url)
+                @storage_request.ap_object.save
+              end
+            end
           end
         end
 

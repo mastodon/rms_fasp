@@ -23,7 +23,8 @@ once_referenced_public:
 unknown:
   uri: https://fedi.example.com/some/path
 
-public_with_two_urls:
+# image 2 and 6 for testing different cases of file deletion
+public_with_image_2_with_two_urls:
   uri: https://fedi.example.com/posts/4
   public: true
   media_urls:
@@ -35,3 +36,15 @@ public_with_image_2:
   public: true
   media_urls:
     - https://fedi.example.com/images/2.png
+
+public_with_image_6:
+  uri: https://fedi.example.com/posts/6
+  public: true
+  media_urls:
+    - https://fedi.example.com/images/6.png
+
+public_with_image_6_duplicate:
+  uri: https://fedi.example.com/posts/7
+  public: true
+  media_urls:
+    - https://fedi.example.com/images/66.png
