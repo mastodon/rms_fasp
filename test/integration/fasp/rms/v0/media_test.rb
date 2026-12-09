@@ -81,9 +81,8 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_empty s3.client.api_requests
     assert_nil StorageRequest.find_by(id: storage_success.id)
-    assert MediaFile.find_by(id: storage_success.media_file_id).present? == true
-    # removed url from ap_object
-    assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, [ "https://fedi.example.com/images/1.png" ]
+    assert MediaFile.find_by(id: storage_success.media_file_id).present?
+    assert ApObject.find_by(id: storage_success.ap_object_id).present?
   end
 
   test "successful deletion of a storage request and ap_object, leaves s3 and media file untouched, without deduplication" do
@@ -100,7 +99,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_empty s3.client.api_requests
     assert_nil StorageRequest.find_by(id: storage_success.id)
-    assert MediaFile.find_by(id: storage_success.media_file_id).present?, true
+    assert MediaFile.find_by(id: storage_success.media_file_id).present?
     assert_nil ApObject.find_by(id: storage_success.ap_object_id)
   end
 
@@ -118,7 +117,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_empty s3.client.api_requests
     assert_nil StorageRequest.find_by(id: storage_success.id)
-    assert MediaFile.find_by(id: storage_success.media_file_id)
+    assert MediaFile.find_by(id: storage_success.media_file_id).present?
     assert_nil ApObject.find_by(id: storage_success.ap_object_id)
   end
 

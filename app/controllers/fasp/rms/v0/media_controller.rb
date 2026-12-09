@@ -9,17 +9,17 @@ module Fasp
         end
 
         def destroy
-          if StorageRequest.where(media_file_id: @storage_request.media_file_id).count == 1
+          if @storage_request.media_file.storage_requests.one?
             StorageRequest.transaction do
               @storage_request.media_file.s3_object.delete
               @storage_request.destroy!
               @storage_request.media_file.destroy!
-              @storage_request.ap_object.destroy! if StorageRequest.where(ap_object_id: @storage_request.ap_object_id) == []
+              @storage_request.ap_object.destroy! if @storage_request.ap_object.storage_requests.none?
             end
           else
             StorageRequest.transaction do
               @storage_request.destroy!
-              @storage_request.ap_object.destroy! if StorageRequest.where(ap_object_id: @storage_request.ap_object_id) == []
+              @storage_request.ap_object.destroy! if @storage_request.ap_object.storage_requests.none?
             end
           end
         end
