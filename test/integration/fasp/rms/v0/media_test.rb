@@ -86,7 +86,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, [ "https://fedi.example.com/images/1.png" ]
   end
 
-  test "successful deletion of a storage request, s3 file and related entries, when deletion reason is 'deleted' (original file has been deleted) without deduplication" do
+  test "successful deletion of a storage request and ap_object, leaves s3 and media file untouched, without deduplication" do
     server = fasp_base_servers(:mastodon_server)
     storage_success = storage_requests(:accepted_image_2)
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")
@@ -98,13 +98,13 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :no_content
-    assert_equal :delete_object, s3.client.api_requests.first[:operation_name]
+    assert_empty s3.client.api_requests
     assert_nil StorageRequest.find_by(id: storage_success.id)
-    assert_nil MediaFile.find_by(id: storage_success.media_file_id)
-    assert ApObject.find_by(id: storage_success.ap_object_id).media_urls, [ "https://fedi.example.com/images/1.png" ]
+    assert MediaFile.find_by(id: storage_success.media_file_id).present?, true
+    assert_nil ApObject.find_by(id: storage_success.ap_object_id)
   end
 
-  test "successful deletion of a storage request and ap_object, leave s3 and media file untouched, when deletion reason is 'deleted' with deduplication" do
+  test "successful deletion of a storage request and ap_object, leave s3 and media file untouched, with deduplication" do
     server = fasp_base_servers(:mastodon_server)
     storage_success = storage_requests(:image_6)
     authenticated_headers = request_authentication_headers(server, :delete, fasp_rms_v0_medium_url(storage_success.id), "")

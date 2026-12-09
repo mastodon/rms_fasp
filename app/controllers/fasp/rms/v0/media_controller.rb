@@ -14,48 +14,17 @@ module Fasp
               @storage_request.media_file.s3_object.delete
               @storage_request.destroy!
               @storage_request.media_file.destroy!
-              if @storage_request.ap_object.media_urls.count == 1
-                @storage_request.ap_object.destroy!
-              else
-                @storage_request.ap_object.media_urls.delete(@storage_request.file_url)
-                @storage_request.ap_object.save
-              end
-            end
-          elsif original_file_deleted?
-            StorageRequest.transaction do
-              storage_requests = StorageRequest.where(file_url: @storage_request.file_url)
-              # the same medium could be uploaded to different urls and be deduplicated on sha512 match
-              no_duplicates = StorageRequest.where(media_file_id: @storage_request.media_file_id).to_a == storage_requests.to_a
-              @storage_request.media_file.s3_object.delete if no_duplicates
-              storage_requests.map(&:destroy!)
-              storage_requests.map(&:media_file).map(&:destroy!) if no_duplicates
-              storage_requests.map(&:ap_object).each do |ap_object|
-                if ap_object.media_urls.count == 1
-                  ap_object.destroy!
-                else
-                  ap_object.media_urls.delete(@storage_request.file_url)
-                  ap_object.save
-                end
-              end
+              @storage_request.ap_object.destroy! if StorageRequest.where(ap_object_id: @storage_request.ap_object_id) == []
             end
           else
             StorageRequest.transaction do
               @storage_request.destroy!
-              if @storage_request.ap_object.media_urls.count == 1
-                @storage_request.ap_object.destroy!
-              else
-                @storage_request.ap_object.media_urls.delete(@storage_request.file_url)
-                @storage_request.ap_object.save
-              end
+              @storage_request.ap_object.destroy! if StorageRequest.where(ap_object_id: @storage_request.ap_object_id) == []
             end
           end
         end
 
         private
-
-        def original_file_deleted?
-          request.headers["RMS-Delete-Reason"] == MediaFile::DELETION_REASONS[0]
-        end
 
         def media_response_object
           case @storage_request.state
