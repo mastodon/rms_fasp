@@ -5,7 +5,7 @@ module UrlConcern
 
   def signature_parameter_valid?
     url = Addressable::URI.parse(request.url)
-    url.path = "/rms/#{request.params['namespace']}/#{request.params['id']}"
+    url.path = "/rms/v0/p/#{request.params['namespace']}/#{request.params['id']}"
     encoded_sig = request.params["sig"]
     sig = Base64.urlsafe_decode64(encoded_sig)
     url.query_values = {}
@@ -25,12 +25,13 @@ module UrlConcern
 
     if params[:any].present?
       params_array = params[:any].split("/")
-      if params_array[1] == "thumbnail"
+      if params_array[1] == "image"
 
         if request.params["wh"].present?
           width = select_width
           imgproxy_options[:width] = width if width.present?
         end
+        # TODO: add palceholder implementation
         # elsif params_array[1] == "placeholder"
         #   # need to add blurhash and thumbhash to media_files table
         #   # and create those representations on save
