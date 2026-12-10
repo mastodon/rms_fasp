@@ -8,6 +8,22 @@ module Fasp
           render json: media_response_object
         end
 
+        def destroy
+          if @storage_request.media_file.storage_requests.one?
+            StorageRequest.transaction do
+              @storage_request.media_file.s3_object.delete
+              @storage_request.destroy!
+              @storage_request.media_file.destroy!
+              @storage_request.ap_object.destroy! if @storage_request.ap_object.storage_requests.none?
+            end
+          else
+            StorageRequest.transaction do
+              @storage_request.destroy!
+              @storage_request.ap_object.destroy! if @storage_request.ap_object.storage_requests.none?
+            end
+          end
+        end
+
         private
 
         def media_response_object
@@ -22,16 +38,10 @@ module Fasp
         end
 
         def set_storage_request
-          @storage_request = StorageRequest.find(params[:id])
+          @storage_request = StorageRequest.find_by!(id: params[:id], fasp_base_server_id: current_server.id)
         end
 
         def media_file = @storage_request.media_file
-
-        def rejection_reason
-          return unless @storage_request.rejection_reason
-
-          MediaFile::REJECTION_RESPONSE_MAP[@storage_request.rejection_reason.to_sym]
-        end
 
         def shared_response_base
           {
@@ -63,7 +73,7 @@ module Fasp
           shared_response_base.merge({
            reason: {
              code: @storage_request.rejection_reason,
-             message: rejection_reason
+             message: @storage_request.rejection_reason_message
            }
           })
         end
