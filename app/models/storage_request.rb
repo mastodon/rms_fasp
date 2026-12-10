@@ -6,6 +6,7 @@ class StorageRequest < ApplicationRecord
     unsupported: "Content type not supported",
     other: "Other reason"
   }.freeze
+  DELETION_REASONS = %w[deleted defederated moderated other]
 
   belongs_to :fasp_base_server, class_name: "FaspBase::Server"
   belongs_to :ap_object

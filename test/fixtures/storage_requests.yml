@@ -15,6 +15,7 @@ accepted:
   file_url: https://fedi.example.com/images/1.jpg
   state: 2
 
+
 successful_stored:
   fasp_base_server: mastodon_server
   ap_object: public
@@ -28,6 +29,13 @@ processing:
   media_file: photo
   file_url: https://fedi.example.com/images/1.jpg
   state: 1
+
+once_referenced_accepted:
+  fasp_base_server: mastodon_server
+  ap_object: once_referenced_public
+  media_file: only_once_referenced
+  file_url: https://single.example.com/images/1.jpg
+  state: 2
 
 enqueued:
   fasp_base_server: mastodon_server
@@ -64,3 +72,32 @@ enqueued_unknown_object:
   ap_object: unknown
   file_url: https://fedi.example.com/attachments/1.png
   state: 0
+
+# images 2 and 6 and their duplicates for testing different cases of file deletion
+accepted_image_2:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_image_2_with_two_urls
+  media_file: image_2
+  file_url: https://fedi.example.com/images/2.jpg
+  state: 2
+
+another_image_2:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_image_2
+  media_file: image_2
+  file_url: https://fedi.example.com/images/2.jpg
+  state: 2
+
+image_6:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_image_6
+  media_file: image_6
+  file_url: https://fedi.example.com/images/6.jpg
+  state: 2
+
+duplicate_image_6:
+  fasp_base_server: mastodon_server
+  ap_object: public_with_image_6_duplicate
+  media_file: image_6
+  file_url: https://fedi.example.com/images/66.jpg
+  state: 2
