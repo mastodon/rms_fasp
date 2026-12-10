@@ -2,7 +2,7 @@ require "test_helper"
 
 class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
   test "with invalid signature access is prohibited" do
-    storage_request_id = storage_requests(:accepted).id
+    storage_request_id = storage_requests(:successful_stored).id
     @url = "http://www.example.com/fasp/rms/mastodon-example-com/376926767/"
     sig = create_signature
 
@@ -11,7 +11,62 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "valid request with accessible medium" do
+  test "valid request next larger sized option" do
+    storage_request_id = storage_requests(:successful_stored_big_avatar).id
+    any = "r/thumbnail"
+    params = { wh: "1800" }
+    @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/O3vefywFUqwgyv8rm3EZwVwJp8dQ9eQB1JScff392Kg/w:2000/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS83/Nzc5MzkxMjU.png"
+  end
+
+  test "valid request returns next larger sized option" do
+    storage_request_id = storage_requests(:successful_stored_medium_avatar).id
+    any = "r/thumbnail"
+    params = { wh: "500" }
+    @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/g3hGvpjGuRs3jNRwXIyFiJBSYnWu5SnmrHc6h6NlfzY/w:600/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS85/NDUyNDczODY.png"
+  end
+
+  test "valid request, fitted size requested" do
+    storage_request_id = storage_requests(:successful_stored_big_avatar).id
+    any = "r/thumbnail"
+    params = { wh: "1200" }
+    @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/IvXP8N9QmU9tj5hQ9PHKs_CdT5GI5Dh-IUIadVyd6b4/w:1200/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS83/Nzc5MzkxMjU.png"
+  end
+
+  test "valid request with size requested smaller than the actual image, returns next larger option, image in original size" do
+    storage_request_id = storage_requests(:successful_stored).id
+    any = "r/thumbnail"
+    params = { wh: "1000" }
+    @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/GHlfH8yyJsTvTVwa2xx5LLCo0jr4foZt0HcXiwj9ajU/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NDc1NzEyMjQ.png"
+  end
+
+  test "valid request, fitted size requested, which is larger than the actual image, returns image in original size" do
+    storage_request_id = storage_requests(:successful_stored_medium_avatar).id
+    any = "r/thumbnail"
+    params = { wh: "1200" }
+    @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to  "http://localhost:8080/7kYLzORSTRInGoZ1vABH5RfliDS1lvPULvjB4Fnphzc/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS85/NDUyNDczODY.png"
+  end
+
+  test "valid request, with original size smaller than predefined size options, returns image in original size" do
     storage_request_id = storage_requests(:accepted).id
     any = "r/thumbnail"
     params = { wh: "500" }
@@ -19,18 +74,18 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     sig = create_signature
     get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
-    assert_redirected_to  "http://localhost:8080/6zNLXOOYGbY836bnLN662NG2n7R0JgSANGYpCZruiNU/w:500/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
+    assert_redirected_to  "http://localhost:8080/Qb-vPRGOowynBtJpn9JK_quPUgar2xncdUL0AkRMbHg/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
   end
 
-  test "valid request with all possible options" do
-    storage_request_id = storage_requests(:accepted).id
+  test "valid request, larger requested than predefined size options, returns next larger option, image in original size(3200px)" do
+    storage_request_id = storage_requests(:successful_stored_big_avatar).id
     any = "r/thumbnail"
-    params = { wh: "500", hh: "100" }
+    params = { wh: "2200" }
     @url = "http://www.example.com/rms/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
-    assert_redirected_to  "http://localhost:8080/SuZlKCcNm3g2Xxx0Jl27YmFUjiDuVumB7Kbi1D3FCcA/s:500:100/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NzY5MjY3Njc.png"
+    assert_redirected_to  "http://localhost:8080/vcr7-Xm9Y_V5S_L4VM-M_Fts7M3zbWXucfchi2gkMwI/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS83/Nzc5MzkxMjU.png"
   end
 
   test "valid request without :any path segment" do

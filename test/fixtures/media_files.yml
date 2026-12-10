@@ -4,7 +4,7 @@ photo:
   file_size: 100
   sha512: d34796c560b676480acbf13b8272440de01dd0526a13afe7be00abcfb81808f18c3939d5dc863622e7a327ca701b9697c16e0bc8978aada8215f6cebd1a4e31b
   content_type: image/jpeg
-  width: 100
+  width: 1100
   height: 50
 
 avatar:
@@ -13,3 +13,17 @@ avatar:
   content_type: image/png
   width: 32
   height: 32
+
+big_avatar:
+  file_size: 256
+  sha512: 3208f1fc3e9737d33aa7132b2fe23bfbf042c2989a57edf3e62a84f6a20ec16ddcd71cfbe9e9ddc76b3e702afad71f2a1d2caed53a195d9fa5c6e54870437c56
+  content_type: image/png
+  width: 3200
+  height: 3200
+
+medium_avatar:
+  file_size: 256
+  sha512: aabbf1fc3e9737d33aa7132b2fe23bfbf042c2989a57edf3e62a84f6a20ec16ddcd71cfbe9e9ddc76b3e702afad71f2a1d2caed53a195d9fa5c6e54870437c56
+  content_type: image/png
+  width: 1000
+  height: 1000

@@ -19,18 +19,18 @@ module UrlConcern
   end
 
   def parse_url_request
-    storage = StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
-
-    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{storage.media_file_id}"
+    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{storage_request.media_file_id}"
     imgproxy_options = {}
     imgproxy_options[:format] = request.params[:ext] if request.params[:ext].present?
 
     if params[:any].present?
       params_array = params[:any].split("/")
       if params_array[1] == "thumbnail"
-        # currently just translates requested width and height to imageproxy, not picking best preset
-        imgproxy_options[:width] = request.params["wh"] if request.params["wh"].present?
-        imgproxy_options[:height] = request.params["hh"] if request.params["hh"].present?
+
+        if request.params["wh"].present?
+          width = select_width
+          imgproxy_options[:width] = width if width.present?
+        end
         # elsif params_array[1] == "placeholder"
         #   # need to add blurhash and thumbhash to media_files table
         #   # and create those representations on save
@@ -45,7 +45,30 @@ module UrlConcern
     )
   end
 
+  def storage_request
+    @storage_request ||= StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
+  end
+
   def server
     @server ||= FaspBase::Server.find_by!(namespace: request.params["namespace"])
+  end
+
+  def select_width
+    return if request.params["wh"].to_i > max_width
+    return if request.params["wh"].to_i < 300
+
+    capped_size_options.first
+  end
+
+  def capped_size_options
+    size_options.delete_if { |e| e > max_width || e < request.params["wh"].to_i }.sort
+  end
+
+  def max_width
+    @max_width = @storage_request.media_file.width
+  end
+
+  def size_options
+    @size_options = [ 300, 600, 1200, 2000 ]
   end
 end
