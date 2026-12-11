@@ -31,12 +31,7 @@ module UrlConcern
           width = select_width
           imgproxy_options[:width] = width if width.present?
         end
-        # TODO: add palceholder implementation
-        # elsif params_array[1] == "placeholder"
-        #   # need to add blurhash and thumbhash to media_files table
-        #   # and create those representations on save
-        #   storage.media_file.blurhash if params_array[2] == "blurhash"
-        #   storage.media_file.thumbhash if params_array[2] == "thumbhash"
+
       end
     end
 
@@ -56,13 +51,13 @@ module UrlConcern
 
   def select_width
     return if request.params["wh"].to_i > max_width
-    return if request.params["wh"].to_i < 300
+    return if max_width < 300
 
     capped_size_options.first
   end
 
   def capped_size_options
-    size_options.delete_if { |e| e > max_width || e < request.params["wh"].to_i }.sort
+    size_options.delete_if { |e| e > max_width || e < request.params["wh"].to_i }
   end
 
   def max_width
