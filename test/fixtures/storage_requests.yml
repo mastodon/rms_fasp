@@ -23,6 +23,20 @@ successful_stored:
   file_url: https://fedi.example.com/images/1.jpg
   state: 2
 
+successful_stored_big_avatar:
+  fasp_base_server: mastodon_server
+  ap_object: public
+  media_file: big_avatar
+  file_url: https://fedi.example.com/images/bigav1.jpg
+  state: 2
+
+successful_stored_medium_avatar:
+  fasp_base_server: mastodon_server
+  ap_object: public
+  media_file: medium_avatar
+  file_url: https://fedi.example.com/images/fitav1.jpg
+  state: 2
+
 processing:
   fasp_base_server: mastodon_server
   ap_object: private

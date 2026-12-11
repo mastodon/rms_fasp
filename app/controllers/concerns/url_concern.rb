@@ -5,29 +5,35 @@ module UrlConcern
 
   def signature_parameter_valid?
     url = Addressable::URI.parse(request.url)
-    return false unless url.query_values && url.query_values["sig"]
-
-    encoded_sig = url.query_values["sig"]
-    sig = Base64.decode64(encoded_sig)
-    # editing query_values with addressable returns sorted query parameters
-    # upper case letters come before lower case letters
-    # like "https://www.example.com/query?X=1&Y=2&a=3%b=4"
-    url.query_values = url.query_values.except("sig")
+    url.path = "/rms/v0/p/#{request.params['namespace']}/#{request.params['id']}"
+    encoded_sig = request.params["sig"]
+    sig = Base64.urlsafe_decode64(encoded_sig)
+    url.query_values = {}
     url_string = url.display_uri.to_s
 
     public_key = server.public_key
-    digest = Digest::SHA256.base64digest(url_string)
+    digest = Digest::SHA256.digest(url_string)
     return false unless public_key.verify(nil, sig, digest)
 
     true
   end
 
   def parse_url_request
-    storage = StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
-
-    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{storage.media_file_id}"
+    url = "s3://#{ENV.fetch("S3_BUCKET")}/#{storage_request.media_file_id}"
     imgproxy_options = {}
     imgproxy_options[:format] = request.params[:ext] if request.params[:ext].present?
+
+    if params[:any].present?
+      params_array = params[:any].split("/")
+      if params_array[1] == "image"
+
+        if request.params["wh"].present?
+          width = select_width
+          imgproxy_options[:width] = width if width.present?
+        end
+
+      end
+    end
 
     Imgproxy.url_for(
       url,
@@ -35,7 +41,30 @@ module UrlConcern
     )
   end
 
+  def storage_request
+    @storage_request ||= StorageRequest.ok.find_by!(id: params[:id], fasp_base_server_id: server.id)
+  end
+
   def server
     @server ||= FaspBase::Server.find_by!(namespace: request.params["namespace"])
+  end
+
+  def select_width
+    return if request.params["wh"].to_i > max_width
+    return if max_width < 300
+
+    capped_size_options.first
+  end
+
+  def capped_size_options
+    size_options.delete_if { |e| e > max_width || e < request.params["wh"].to_i }
+  end
+
+  def max_width
+    @max_width = @storage_request.media_file.width
+  end
+
+  def size_options
+    @size_options = [ 300, 600, 1200, 2000 ]
   end
 end
