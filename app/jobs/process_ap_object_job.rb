@@ -69,6 +69,7 @@ class ProcessApObjectJob < ApplicationJob
   def reject_storage_requests!(message)
     @ap_object.storage_requests.enqueued.each do |storage_request|
       storage_request.reject!(message)
+      PostHookService.new.reject(storage_request)
     end
   end
 end

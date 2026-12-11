@@ -23,6 +23,8 @@ class StorageRequest < ApplicationRecord
   end
 
   def rejection_reason_message
+    return unless rejection_reason
+
     REJECTION_RESPONSE_MAP[rejection_reason.to_sym]
   end
 end
