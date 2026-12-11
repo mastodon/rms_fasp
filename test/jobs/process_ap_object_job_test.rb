@@ -1,8 +1,9 @@
 require "test_helper"
 
-class ProcessApObjectJobTest < ActiveJob::TestCase
+class ProcessApObjectJobTest < ActionDispatch::IntegrationTest
   setup do
     @job = ProcessApObjectJob.new
+    @server = fasp_base_servers(:mastodon_server)
   end
 
   test "when object is public it enqueues processing jobs for all open storage requests" do
@@ -25,6 +26,12 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
   test "when object is private it does not enqueue any job and rejects requests" do
     ap_object = ap_objects(:private)
     enqueued_storage_requests = ap_object.storage_requests.enqueued.to_a
+    stub = []
+
+    enqueued_storage_requests.each  do |storage_request|
+      response = reject_response(storage_request)
+      stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    end
 
     assert_no_enqueued_jobs do
       @job.perform(ap_object)
@@ -32,6 +39,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
 
     enqueued_storage_requests.each do |storage_request|
       assert storage_request.reload.rejected?
+      assert_requested stub, times: 2
     end
   end
 
@@ -63,16 +71,24 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
     ap_object = ap_objects(:unknown)
     stub_ap_object_request(ap_object.uri, :private_post)
 
+    storage_request = storage_requests(:enqueued_unknown_object)
+    response = reject_response(storage_request)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 204, response)
+
     assert_no_enqueued_jobs do
       @job.perform(ap_object)
     end
 
-    assert storage_requests(:enqueued_unknown_object).rejected?
+    assert_requested stub
+    assert storage_request.reload.rejected?
   end
 
   test "when fetching an object fails with a client error the request is rejected" do
     ap_object = ap_objects(:unknown)
     storage_request = storage_requests(:enqueued_unknown_object)
+
+    response = reject_response(storage_request)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 204, response)
 
     [ 401, 403, 404, 410 ].each do |code|
       storage_request.update!(state: :enqueued)
@@ -84,6 +100,8 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
 
       assert storage_request.reload.rejected?
     end
+    assert_requested stub, times: 4
+    assert_requested :get, "https://fedi.example.com/some/path", times: 4
   end
 
   test "when fetching an object fails with a server error an exception is raised" do
@@ -148,6 +166,22 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
         type: "Document",
         mediaType: "image/png",
         url: "https://fedi.example.com/attachments/1.png"
+      }
+    }
+  end
+
+  def reject_response(storage_request)
+    {
+      "hook": "reject",
+      "data": {
+        "id": storage_request.id,
+        "activitypubId": storage_request.ap_object.uri,
+        "originalUrl": storage_request.file_url,
+        "status": "rejected",
+        "reason": {
+          "code": storage_request.rejection_reason,
+          "message": storage_request.rejection_reason_message
+        }
       }
     }
   end
