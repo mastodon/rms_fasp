@@ -8,19 +8,29 @@ class ProcessApObjectJobTest < ActionDispatch::IntegrationTest
 
   test "when object is public it enqueues processing jobs for all open storage requests" do
     ap_object = ap_objects(:public)
+    enqueued_storage_requests = ap_object.storage_requests.enqueued.to_a
+    stub = []
+    enqueued_storage_requests.each  do |storage_request|
+      response = reject_response(storage_request)
+      stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    end
 
     assert_enqueued_jobs 2, only: ProcessStorageRequestJob do
       @job.perform(ap_object)
     end
+    assert_requested stub
   end
 
   test "it rejects requests for files not in ActivityPub object" do
     ap_object = ap_objects(:public)
     storage_request = storage_requests(:enqueued_public_wrong_file)
+    response = reject_response(storage_request)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
 
     @job.perform(ap_object)
 
     assert storage_request.reload.rejected?
+    assert_requested stub
   end
 
   test "when object is private it does not enqueue any job and rejects requests" do

@@ -7,21 +7,25 @@ class ProcessStorageRequestJob < ApplicationJob
 
     if response.headers["cache-control"]&.match?(/no-store|private/)
       storage_request.reject!("private")
+      PostHookService.new.reject(storage_request)
       return
     end
 
     unless response.headers["content-type"].match?(/^image\//)
       storage_request.reject!("unsupported")
+      PostHookService.new.reject(storage_request)
       return
     end
 
     StorageRequest.transaction do
       storage_request.media_file = get_media_file(response)
       storage_request.ok!
+      PostHookService.new.create(storage_request)
     end
   rescue HTTPX::Error => e
     if e.status.in?(400...500)
       storage_request.reject!("unreachable")
+      PostHookService.new.reject(storage_request)
     else
       raise e
     end

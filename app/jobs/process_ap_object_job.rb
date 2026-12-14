@@ -62,6 +62,7 @@ class ProcessApObjectJob < ApplicationJob
         ProcessStorageRequestJob.perform_later(storage_request)
       else
         storage_request.reject!("unrelated")
+        PostHookService.new.reject(storage_request)
       end
     end
   end
