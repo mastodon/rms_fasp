@@ -144,9 +144,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
   def reject_response
     {
      id: storage_requests(:one).id,
-     activityPub: {
-       id: storage_requests(:one).ap_object.uri
-     },
+     activityPubId: storage_requests(:one).ap_object.uri,
      originalURL: storage_requests(:one).file_url,
      status: "rejected",
      reason: {
@@ -159,9 +157,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
   def success_response
     {
      id: storage_requests(:successful_stored).id,
-     activityPub: {
-       id: storage_requests(:successful_stored).ap_object.uri
-     },
+     activityPubId: storage_requests(:successful_stored).ap_object.uri,
      originalURL: storage_requests(:successful_stored).file_url,
      status: "ok",
      contentType: media_files(:photo).content_type,
@@ -179,9 +175,7 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
   def pending_response(state)
     {
      id: storage_requests(state).id,
-     activityPub: {
-       id: storage_requests(state).ap_object.uri
-     },
+     activityPubId: storage_requests(state).ap_object.uri,
      originalURL: storage_requests(state).file_url,
      status: state.to_s
     }.as_json

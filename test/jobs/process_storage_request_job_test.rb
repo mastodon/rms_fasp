@@ -127,21 +127,22 @@ class ProcessStorageRequestJobTest < ActionDispatch::IntegrationTest
 
   def success_response(storage_request, media_file)
     {
-     id: storage_request.id,
-     activityPub: {
-       id: storage_request.ap_object.uri
-     },
-     originalURL: storage_request.file_url,
-     status: "ok",
-     contentType: media_file&.content_type,
-     contentLength: media_file&.file_size,
-     contentDigest: media_file&.sha512,
-     metadata: {
-       height: media_file&.height,
-       width: media_file&.width
-     },
-     extension: ".jpeg",
-     representations: []
+      "hook": "create",
+      "data": {
+        id: storage_request.id,
+        activityPubId: storage_request.ap_object.uri,
+        originalURL: storage_request.file_url,
+        status: "ok",
+        contentType: media_file&.content_type,
+        contentLength: media_file&.file_size,
+        contentDigest: media_file&.sha512,
+        metadata: {
+          height: media_file&.height,
+          width: media_file&.width
+        },
+        extension: ".jpeg",
+        representations: []
+      }
     }.as_json
   end
 end
