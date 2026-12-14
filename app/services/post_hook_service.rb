@@ -7,7 +7,7 @@ class PostHookService
     path = "/fasp/rms/v0/hooks/reject"
     body = {
       hook: "reject",
-      data: response_object_deleted_or_rejected(@storage_request.rejection_reason, @storage_request.rejection_reason_message),
+      data: response_object_deleted_or_rejected(@storage_request.rejection_reason, @storage_request.rejection_reason_message)
     }
     server_request = FaspBase::Request.new(@storage_request.fasp_base_server)
     server_request.post(path, body: body)
