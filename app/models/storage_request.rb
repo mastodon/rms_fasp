@@ -20,6 +20,7 @@ class StorageRequest < ApplicationRecord
   def reject!(reason)
     self.rejection_reason = reason
     rejected!
+    PostHookService.new.reject(self)
   end
 
   def rejection_reason_message
