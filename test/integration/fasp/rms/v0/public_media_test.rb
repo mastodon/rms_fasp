@@ -3,7 +3,7 @@ require "test_helper"
 class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
   test "with invalid signature access is prohibited" do
     storage_request_id = storage_requests(:successful_stored).id
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/376926767/"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/376926767/"
     sig = create_signature
 
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png"), as: :json
@@ -15,7 +15,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored_big_avatar).id
     any = "r/image"
     params = { wh: "1800" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -26,7 +26,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored_medium_avatar).id
     any = "r/image"
     params = { wh: "500" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -37,7 +37,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored_big_avatar).id
     any = "r/image"
     params = { wh: "1200" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -48,9 +48,19 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored).id
     any = "r/image"
     params = { wh: "1000" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
+
+    assert_redirected_to "http://localhost:8080/GHlfH8yyJsTvTVwa2xx5LLCo0jr4foZt0HcXiwj9ajU/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NDc1NzEyMjQ.png"
+  end
+
+  test "valid request without requsted size, returns original image" do
+    storage_request_id = storage_requests(:successful_stored).id
+    any = "r/image"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    sig = create_signature
+    get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any), headers: { "Accept" =>  "image/jpg" }, as: :json
 
     assert_redirected_to "http://localhost:8080/GHlfH8yyJsTvTVwa2xx5LLCo0jr4foZt0HcXiwj9ajU/czM6Ly9maWxlcy5l/eGFtcGxlLmNvbS8z/NDc1NzEyMjQ.png"
   end
@@ -59,7 +69,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored_medium_avatar).id
     any = "r/image"
     params = { wh: "1200" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -70,7 +80,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:accepted).id
     any = "r/image"
     params = { wh: "500" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -81,7 +91,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
     storage_request_id = storage_requests(:successful_stored_big_avatar).id
     any = "r/image"
     params = { wh: "2200" }
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any, params: params), headers: { "Accept" =>  "image/jpg" }, as: :json
 
@@ -91,7 +101,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
   test "valid request without :any path segment" do
     storage_request_id = storage_requests(:accepted).id
     any = nil
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png"), headers: { "Accept" =>  "image/png" }, as: :json
 
@@ -101,7 +111,7 @@ class Fasp::Rms::V0::PublicMediaTest < ActionDispatch::IntegrationTest
   test "valid signature request with invalid id returns a 404 status" do
     storage_request_id = 12345567
     any = "thumbnail"
-    @url = "http://www.example.com/rms/v0/p/mastodon-example-com/#{storage_request_id}"
+    @url = "http://www.example.com/fasp/rms/v0/p/mastodon-example-com/#{storage_request_id}"
     sig = create_signature
     get fasp_rms_v0_path(id: storage_request_id, namespace: "mastodon-example-com", sig: sig, ext: "png", any: any), as: :json
 
