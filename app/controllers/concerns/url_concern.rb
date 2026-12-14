@@ -33,7 +33,7 @@ module UrlConcern
   def set_representation_option(imgproxy_options)
     params_array = params[:any].split("/")
     if params_array[1] == "image"
-      imgproxy_options[:width] = select_width if select_width.present?
+      imgproxy_options[:width] = select_width
     end
   end
 
