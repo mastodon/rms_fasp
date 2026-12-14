@@ -48,7 +48,7 @@ module UrlConcern
   def select_width
     return unless request.params["wh"].present?
     return if width_hint > max_width
-    return if max_width < SIZE_OPTIONS.min
+    return if max_width < SIZE_OPTIONS.first
 
     capped_size_options.first
   end
