@@ -35,20 +35,20 @@ class StorageRequest < ApplicationRecord
       hook: "create",
       data: response_object_success
     }
-    server_request = FaspBase::Request.new(self.fasp_base_server)
+    server_request = FaspBase::Request.new(fasp_base_server)
     server_request.post(path, body: body)
   end
 
   def response_object_success
     shared_response_base.merge({
-      contentType: self.media_file.content_type,
-      contentLength: self.media_file.file_size,
-      contentDigest: self.media_file.sha512,
+      contentType: media_file.content_type,
+      contentLength: media_file.file_size,
+      contentDigest: media_file.sha512,
       metadata: {
-        height: self.media_file.height,
-        width: self.media_file.width
+        height: media_file.height,
+        width: media_file.width
       },
-      extension: Rack::Mime::MIME_TYPES.key(self.media_file.content_type),
+      extension: Rack::Mime::MIME_TYPES.key(media_file.content_type),
       representations: [
         {
           "type": "image",
@@ -64,18 +64,18 @@ class StorageRequest < ApplicationRecord
 
   def shared_response_base
     {
-      id: self.id,
-      activityPubId: self.ap_object.uri,
-      originalURL: self.file_url,
-      status: self.state
+      id: id,
+      activityPubId: ap_object.uri,
+      originalURL: file_url,
+      status: state
     }
   end
 
   def response_object_rejected
     shared_response_base.merge({
      reason: {
-       code: self.rejection_reason,
-       message: self.rejection_reason_message
+       code: rejection_reason,
+       message: rejection_reason_message
      }
     })
   end
@@ -95,9 +95,9 @@ class StorageRequest < ApplicationRecord
     path = "/fasp/rms/v0/hooks/reject"
     body = {
       hook: "reject",
-      data: response_object_deleted_or_rejected(self.rejection_reason, self.rejection_reason_message)
+      data: response_object_rejected
     }
-    server_request = FaspBase::Request.new(self.fasp_base_server)
+    server_request = FaspBase::Request.new(fasp_base_server)
     server_request.post(path, body: body)
 
     # TODO: enqueue when response is not successful
