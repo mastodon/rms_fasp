@@ -2,8 +2,6 @@ module Fasp
   module Rms
     module V0
       class MediaController < Fasp::ApiController
-        include ResponseObjectConcern
-
         before_action :set_storage_request
 
         def show
@@ -31,11 +29,11 @@ module Fasp
         def media_response_object
           case @storage_request.state
           when "enqueued", "processing"
-            shared_response_base
+            @storage_request.shared_response_base
           when "ok"
-            response_object_success
+            @storage_request.response_object_success
           when "rejected"
-            response_object_rejected
+            @storage_request.response_object_rejected
           end
         end
 

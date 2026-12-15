@@ -1,6 +1,8 @@
 require "test_helper"
 
-class ProcessApObjectJobTest < ActionDispatch::IntegrationTest
+class ProcessApObjectJobTest < ActiveJob::TestCase
+  include FaspBase::IntegrationTestHelper
+
   setup do
     @job = ProcessApObjectJob.new
     @server = fasp_base_servers(:mastodon_server)

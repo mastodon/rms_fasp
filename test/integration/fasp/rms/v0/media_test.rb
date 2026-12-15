@@ -168,7 +168,23 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
        width: media_files(:photo).width
      },
      extension: ".jpeg",
-     representations: []
+     representations: [
+       {
+         "type": "image",
+         "contentTypes": [
+           "image/png",
+           "image/jpeg",
+           "image/webp"
+         ]
+       },
+       {
+         type: "placeholder",
+         variants: [
+           "blurhash",
+           "thumbhash"
+         ]
+       }
+     ]
     }.as_json
   end
 

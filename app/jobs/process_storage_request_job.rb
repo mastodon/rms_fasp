@@ -18,7 +18,7 @@ class ProcessStorageRequestJob < ApplicationJob
     StorageRequest.transaction do
       storage_request.media_file = get_media_file(response)
       storage_request.ok!
-      PostHookService.new.create(storage_request)
+      storage_request.send_create_hook
     end
   rescue HTTPX::Error => e
     if e.status.in?(400...500)

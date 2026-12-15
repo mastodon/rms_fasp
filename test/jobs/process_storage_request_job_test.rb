@@ -1,6 +1,8 @@
 require "test_helper"
 
-class ProcessStorageRequestJobTest < ActionDispatch::IntegrationTest
+class ProcessStorageRequestJobTest < ActiveJob::TestCase
+  include FaspBase::IntegrationTestHelper
+
   setup do
     @storage_request = storage_requests(:enqueued)
     @job = ProcessStorageRequestJob.new
@@ -141,7 +143,23 @@ class ProcessStorageRequestJobTest < ActionDispatch::IntegrationTest
           width: media_file&.width
         },
         extension: ".jpeg",
-        representations: []
+        representations: [
+          {
+            "type": "image",
+            "contentTypes": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          },
+          {
+            type: "placeholder",
+            variants: [
+              "blurhash",
+              "thumbhash"
+            ]
+          }
+        ]
       }
     }.as_json
   end
