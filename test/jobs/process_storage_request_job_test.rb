@@ -151,13 +151,6 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
               "image/jpeg",
               "image/webp"
             ]
-          },
-          {
-            type: "placeholder",
-            variants: [
-              "blurhash",
-              "thumbhash"
-            ]
           }
         ]
       }

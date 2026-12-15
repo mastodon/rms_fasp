@@ -176,13 +176,6 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
            "image/jpeg",
            "image/webp"
          ]
-       },
-       {
-         type: "placeholder",
-         variants: [
-           "blurhash",
-           "thumbhash"
-         ]
        }
      ]
     }.as_json

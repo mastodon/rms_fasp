@@ -57,13 +57,6 @@ class StorageRequest < ApplicationRecord
             "image/jpeg",
             "image/webp"
           ]
-        },
-        {
-          type: "placeholder",
-          variants: [
-            "blurhash",
-            "thumbhash"
-          ]
         }
       ]
     })
