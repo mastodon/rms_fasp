@@ -39,6 +39,19 @@ class StorageRequest < ApplicationRecord
     server_request.post(path, body: body)
   end
 
+  def as_json
+    case state
+    when "enqueued", "processing"
+      shared_response_base
+    when "ok"
+      response_object_success
+    when "rejected"
+      response_object_rejected
+    end
+  end
+
+  private
+
   def response_object_success
     shared_response_base.merge({
       contentType: media_file.content_type,
@@ -88,8 +101,6 @@ class StorageRequest < ApplicationRecord
      }
     })
   end
-
-  private
 
   def send_reject_hook
     path = "/fasp/rms/v0/hooks/reject"

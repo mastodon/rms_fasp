@@ -5,7 +5,7 @@ module Fasp
         before_action :set_storage_request
 
         def show
-          render json: media_response_object
+          render json: @storage_request
         end
 
         def destroy
@@ -25,17 +25,6 @@ module Fasp
         end
 
         private
-
-        def media_response_object
-          case @storage_request.state
-          when "enqueued", "processing"
-            @storage_request.shared_response_base
-          when "ok"
-            @storage_request.response_object_success
-          when "rejected"
-            @storage_request.response_object_rejected
-          end
-        end
 
         def set_storage_request
           @storage_request = StorageRequest.find_by!(id: params[:id], fasp_base_server_id: current_server.id)
