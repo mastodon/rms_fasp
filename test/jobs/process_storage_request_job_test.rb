@@ -1,9 +1,14 @@
 require "test_helper"
 
 class ProcessStorageRequestJobTest < ActiveJob::TestCase
+  include FaspBase::IntegrationTestHelper
+
   setup do
     @storage_request = storage_requests(:enqueued)
     @job = ProcessStorageRequestJob.new
+    @server = fasp_base_servers(:mastodon_server)
+    response = reject_response(@storage_request)
+    @stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
   end
 
   test "when fetching an object fails with a client error the request is rejected" do
@@ -16,6 +21,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
 
       assert @storage_request.reload.rejected?
     end
+    assert_requested @stub, times: 4
   end
 
   test "when fetching an object fails with a server error an exception is raised" do
@@ -43,6 +49,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
 
       assert @storage_request.reload.rejected?
     end
+    assert_requested @stub, times: 2
   end
 
   test "when the file type is not supported the request is rejected" do
@@ -53,10 +60,13 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
     @job.perform(@storage_request)
 
     assert @storage_request.reload.rejected?
+    assert_requested @stub
   end
 
   test "when a matching `MediaFile` exists the request is attached to that and marked as `ok`" do
     media_file = media_files(:masti)
+    response = success_response(@storage_request, media_file)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
 
     headers = { "content-type": "image/png" }
     stub_request(:get, @storage_request.file_url)
@@ -68,9 +78,12 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
 
     assert_equal media_file, @storage_request.media_file
     assert @storage_request.ok?
+    assert_requested stub
   end
 
   test "when no matching `MediaFile` exists the file is uploaded to S3, a new `MediaFile` is attached to the request and the request is marked `ok`" do
+    response = success_response(@storage_request, nil)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
     headers = { "content-type": "image/png" }
     stub_request(:get, @storage_request.file_url)
       .to_return(body: File.new(file_fixture("bluey.png")), headers:)
@@ -88,6 +101,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
     assert @storage_request.ok?
     assert_equal 1, s3_object_stub.client.api_requests.size
     assert_equal :put_object, s3_object_stub.client.api_requests.first[:operation_name]
+    assert_requested stub
   end
 
   private
@@ -95,5 +109,51 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
   def stub_failed_request(code)
     stub_request(:get, @storage_request.file_url)
       .to_return(status: code)
+  end
+
+  def reject_response(storage_request)
+    {
+      "hook": "reject",
+      "data": {
+        "id": storage_request.id,
+        "activitypubId": storage_request.ap_object.uri,
+        "originalUrl": storage_request.file_url,
+        "status": "rejected",
+        "reason": {
+          "code": storage_request.rejection_reason,
+          "message": storage_request.rejection_reason_message
+        }
+      }
+    }
+  end
+
+  def success_response(storage_request, media_file)
+    {
+      "hook": "create",
+      "data": {
+        id: storage_request.id,
+        activityPubId: storage_request.ap_object.uri,
+        originalURL: storage_request.file_url,
+        status: "ok",
+        contentType: media_file&.content_type,
+        contentLength: media_file&.file_size,
+        contentDigest: media_file&.sha512,
+        metadata: {
+          height: media_file&.height,
+          width: media_file&.width
+        },
+        extension: ".jpeg",
+        representations: [
+          {
+            "type": "image",
+            "contentTypes": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          }
+        ]
+      }
+    }.as_json
   end
 end
