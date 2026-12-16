@@ -39,7 +39,7 @@ class StorageRequest < ApplicationRecord
     server_request.post(path, body: body)
   end
 
-  def as_json
+  def as_json(_ = nil)
     case state
     when "enqueued", "processing"
       shared_response_base
@@ -89,15 +89,6 @@ class StorageRequest < ApplicationRecord
      reason: {
        code: rejection_reason,
        message: rejection_reason_message
-     }
-    })
-  end
-
-  def response_object_deleted_or_rejected(reason, message)
-    shared_response_base.merge({
-     reason: {
-       code: reason,
-       message: message
      }
     })
   end

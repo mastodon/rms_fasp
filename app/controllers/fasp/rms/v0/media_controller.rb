@@ -29,8 +29,6 @@ module Fasp
         def set_storage_request
           @storage_request = StorageRequest.find_by!(id: params[:id], fasp_base_server_id: current_server.id)
         end
-
-        def media_file = @storage_request.media_file
       end
     end
   end
