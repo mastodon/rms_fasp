@@ -112,8 +112,10 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
 
       assert storage_request.reload.rejected?
     end
+
     assert_requested stub, times: 4
-    assert_requested :get, "https://fedi.example.com/some/path", times: 4
+    # 401 and 403 are tried twice due to double-knocking
+    assert_requested :get, "https://fedi.example.com/some/path", times: 6
   end
 
   test "when fetching an object fails with a server error an exception is raised" do
