@@ -10,6 +10,9 @@ FaspBase.tap do |f|
     { id: "rms", version: "0.1" }
   ]
 
+  # Enable serving a mock actor
+  f.actor = true
+
   # Additional metadata
   f.privacy_policy_url = ENV.fetch("PRIVACY_POLICY_URL", nil)
   f.privacy_policy_language = ENV.fetch("PRIVACY_POLICY_LANGUAGE", nil)
