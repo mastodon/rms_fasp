@@ -45,9 +45,10 @@ class ProcessStorageRequestJob < ApplicationJob
 
       # TODO: Consider replacing this with `fastimage`
       image = Vips::Image.new_from_file(f.path)
+      content_type = response.headers["content-type"].split(";").first
       media_file = MediaFile.create!(
         file_size: f.size,
-        content_type: response.headers["content-type"],
+        content_type:,
         sha512:,
         width: image.width,
         height: image.height

@@ -104,6 +104,25 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
     assert_requested stub
   end
 
+  test "it supports `content-type` headers with parameters" do
+    response = success_response(@storage_request, nil)
+    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    headers = { "content-type": "image/png; charset=utf-8" }
+    stub_request(:get, @storage_request.file_url)
+      .to_return(body: File.new(file_fixture("bluey.png")), headers:)
+
+    s3_object_stub = Aws::S3::Object.new(ENV["S3_BUCKET"], "123", stub_responses: true)
+
+    MediaFile.stub :s3_object, s3_object_stub do
+      assert_difference -> { MediaFile.count } do
+        @job.perform(@storage_request)
+      end
+    end
+
+    media_file = @storage_request.media_file
+    assert_equal "image/png", media_file.content_type
+  end
+
   private
 
   def stub_failed_request(code)
