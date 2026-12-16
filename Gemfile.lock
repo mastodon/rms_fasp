@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/mastodon/fasp_ruby.git
-  revision: 0b14406ab040af9fcc939a87e7a863df999189e2
+  revision: 494222f77a31660c3dd7db6682ed2bbe83feef3e
   glob: fasp_base/*.gemspec
   specs:
     fasp_base (0.1.0)
