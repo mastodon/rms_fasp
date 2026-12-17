@@ -36,7 +36,7 @@ class Fasp::Rms::V0::BatchesTest < ActionDispatch::IntegrationTest
   end
 
   test "authenticated request with valid params does not create a new ApObject if one already exists" do
-    ApObject.create!(uri: valid_params[:activityPub][:id])
+    ApObject.create!(uri: valid_params[:activitypubId])
 
     authenticated_headers = request_authentication_headers(@server, :post, fasp_rms_v0_batch_url, valid_params)
 
@@ -50,7 +50,7 @@ class Fasp::Rms::V0::BatchesTest < ActionDispatch::IntegrationTest
   end
 
   test "authenticated request with invalid data returns a 422 status" do
-    invalid_params = { activityPub: { uri: "https://wrong.key.name" } }
+    invalid_params = { activitypubUri: "https://wrong.key.name" }
 
     authenticated_headers = request_authentication_headers(@server, :post, fasp_rms_v0_batch_url, invalid_params)
 
@@ -65,9 +65,7 @@ class Fasp::Rms::V0::BatchesTest < ActionDispatch::IntegrationTest
 
   def valid_params
     {
-      activityPub: {
-        id: "https://example.org/~alice/note/233"
-      },
+      activitypubId: "https://example.org/~alice/note/233",
       urls: [
         "https://example.com/note/233/attachment-1.png",
         "https://example.com/note/233/attachment-2.png"
