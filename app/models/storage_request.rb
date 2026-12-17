@@ -56,7 +56,7 @@ class StorageRequest < ApplicationRecord
     shared_response_base.merge({
       contentType: media_file.content_type,
       contentLength: media_file.file_size,
-      contentDigest: media_file.sha512,
+      contentDigest: media_file.sha512_rfc9530,
       metadata: {
         height: media_file.height,
         width: media_file.width
@@ -77,7 +77,7 @@ class StorageRequest < ApplicationRecord
 
   def shared_response_base
     {
-      id: id,
+      id: id.to_s,
       activitypubId: ap_object.uri,
       originalUrl: file_url,
       status: state
