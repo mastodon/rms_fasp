@@ -143,50 +143,50 @@ class Fasp::Rms::V0::MediaTest < ActionDispatch::IntegrationTest
 
   def reject_response
     {
-     id: storage_requests(:one).id,
-     activitypubId: storage_requests(:one).ap_object.uri,
-     originalUrl: storage_requests(:one).file_url,
-     status: "rejected",
-     reason: {
-       code: storage_requests(:one).rejection_reason,
-       message: "The ActivityPub object is not public"
-     }
+      id: storage_requests(:one).id.to_s,
+      activitypubId: storage_requests(:one).ap_object.uri,
+      originalUrl: storage_requests(:one).file_url,
+      status: "rejected",
+      reason: {
+        code: storage_requests(:one).rejection_reason,
+        message: "The ActivityPub object is not public"
+      }
     }.as_json
   end
 
   def success_response
     {
-     id: storage_requests(:successful_stored).id,
-     activitypubId: storage_requests(:successful_stored).ap_object.uri,
-     originalUrl: storage_requests(:successful_stored).file_url,
-     status: "ok",
-     contentType: media_files(:photo).content_type,
-     contentLength: media_files(:photo).file_size,
-     contentDigest: media_files(:photo).sha512,
-     metadata: {
-       height: media_files(:photo).height,
-       width: media_files(:photo).width
-     },
-     extension: ".jpeg",
-     representations: [
-       {
-         "type": "image",
-         "contentTypes": [
-           "image/png",
-           "image/jpeg",
-           "image/webp"
-         ]
-       }
-     ]
+      id: storage_requests(:successful_stored).id.to_s,
+      activitypubId: storage_requests(:successful_stored).ap_object.uri,
+      originalUrl: storage_requests(:successful_stored).file_url,
+      status: "ok",
+      contentType: media_files(:photo).content_type,
+      contentLength: media_files(:photo).file_size,
+      contentDigest: media_files(:photo).sha512_rfc9530,
+      metadata: {
+        height: media_files(:photo).height,
+        width: media_files(:photo).width
+      },
+      extension: ".jpeg",
+      representations: [
+        {
+          "type": "image",
+          "contentTypes": [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+          ]
+        }
+      ]
     }.as_json
   end
 
   def pending_response(state)
     {
-     id: storage_requests(state).id,
-     activitypubId: storage_requests(state).ap_object.uri,
-     originalUrl: storage_requests(state).file_url,
-     status: state.to_s
+      id: storage_requests(state).id.to_s,
+      activitypubId: storage_requests(state).ap_object.uri,
+      originalUrl: storage_requests(state).file_url,
+      status: state.to_s
     }.as_json
   end
 end

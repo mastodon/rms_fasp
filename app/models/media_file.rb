@@ -17,4 +17,8 @@ class MediaFile < ApplicationRecord
   def s3_object
     self.class.s3_object(id)
   end
+
+  def sha512_rfc9530
+    "sha-512:#{Base64.urlsafe_encode64([ sha512 ].pack("H*"))}:"
+  end
 end
