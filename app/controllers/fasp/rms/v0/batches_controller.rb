@@ -17,9 +17,7 @@ module Fasp
         private
 
         def find_or_create_ap_object
-          ApObject.find_or_create_by!(
-            uri: params.dig(:activityPub, :id)
-          )
+          ApObject.find_or_create_by!(uri: params[:activitypubId])
         end
 
         def find_or_create_storage_requests
