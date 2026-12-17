@@ -31,18 +31,7 @@ class Fasp::Rms::V0::FeaturesTest < ActionDispatch::IntegrationTest
       ],
      "representations" => [
        {
-         "mediaType" => "image",
-         "variants" => [
-           {
-             "type" => "dynamic",
-             "definition" => "/d/:width/:height.:ext",
-             "args" => {
-               "width" => "integer",
-               "height" => "integer",
-               "ext" => "string"
-             }
-           }
-         ]
+         "type" => "image"
        }
      ]
     }

@@ -22,22 +22,7 @@ module Fasp
              hosts: csp_hosts
            },
            contentTypes: SUPPORTED_CONTENT_TYPES,
-           representations: [
-             {
-               mediaType: "image",
-               variants: [
-                 {
-                   type: "dynamic",
-                   definition: "/d/:width/:height.:ext",
-                   args: {
-                     width: "integer",
-                     height: "integer",
-                     ext: "string"
-                   }
-                 }
-               ]
-             }
-           ]
+           representations: [ { type: "image" } ]
           }
         end
 
