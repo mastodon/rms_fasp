@@ -78,8 +78,8 @@ class StorageRequest < ApplicationRecord
   def shared_response_base
     {
       id: id,
-      activityPubId: ap_object.uri,
-      originalURL: file_url,
+      activitypubId: ap_object.uri,
+      originalUrl: file_url,
       status: state
     }
   end
