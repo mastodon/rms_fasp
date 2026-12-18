@@ -38,6 +38,7 @@ services:
   imgproxy:
     image: ghcr.io/imgproxy/imgproxy:latest
     restart: unless-stopped
+    env_file: .env.development
     networks:
       - internal_network
       - external_network
