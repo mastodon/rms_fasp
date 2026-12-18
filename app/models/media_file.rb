@@ -11,7 +11,7 @@ class MediaFile < ApplicationRecord
   validates :height, numericality: { only_integer: true, greater_than: 0, allow_nil: true }
 
   def self.s3_object(id)
-    Aws::S3::Object.new(ENV["S3_BUCKET"], id.to_s)
+    Aws::S3::Object.new(ENV["S3_BUCKET"], id.to_s, force_path_style: ENV["S3_FORCE_PATH_STYLE"].present?)
   end
 
   def s3_object
