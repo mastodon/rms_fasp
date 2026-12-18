@@ -30,7 +30,7 @@ class StorageRequest < ApplicationRecord
   end
 
   def send_create_hook
-    path = "/fasp/rms/v0/hooks/reject"
+    path = "/rms/v0/hooks/create"
     body = {
       hook: "create",
       data: response_object_success
@@ -94,7 +94,7 @@ class StorageRequest < ApplicationRecord
   end
 
   def send_reject_hook
-    path = "/fasp/rms/v0/hooks/reject"
+    path = "/rms/v0/hooks/reject"
     body = {
       hook: "reject",
       data: response_object_rejected

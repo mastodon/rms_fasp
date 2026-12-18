@@ -8,7 +8,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
     @job = ProcessStorageRequestJob.new
     @server = fasp_base_servers(:mastodon_server)
     response = reject_response(@storage_request)
-    @stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    @stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 200, response)
   end
 
   test "when fetching an object fails with a client error the request is rejected" do
@@ -66,7 +66,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
   test "when a matching `MediaFile` exists the request is attached to that and marked as `ok`" do
     media_file = media_files(:masti)
     response = success_response(@storage_request, media_file)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/create", 204, response)
 
     headers = { "content-type": "image/png" }
     stub_request(:get, @storage_request.file_url)
@@ -83,7 +83,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
 
   test "when no matching `MediaFile` exists the file is uploaded to S3, a new `MediaFile` is attached to the request and the request is marked `ok`" do
     response = success_response(@storage_request, nil)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/create", 204, response)
     headers = { "content-type": "image/png" }
     stub_request(:get, @storage_request.file_url)
       .to_return(body: File.new(file_fixture("bluey.png")), headers:)
@@ -106,7 +106,7 @@ class ProcessStorageRequestJobTest < ActiveJob::TestCase
 
   test "it supports `content-type` headers with parameters" do
     response = success_response(@storage_request, nil)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/create", 204, response)
     headers = { "content-type": "image/png; charset=utf-8" }
     stub_request(:get, @storage_request.file_url)
       .to_return(body: File.new(file_fixture("bluey.png")), headers:)
