@@ -14,7 +14,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
     stub = []
     enqueued_storage_requests.each  do |storage_request|
       response = reject_response(storage_request)
-      stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+      stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 200, response)
     end
 
     assert_enqueued_jobs 2, only: ProcessStorageRequestJob do
@@ -27,7 +27,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
     ap_object = ap_objects(:public)
     storage_request = storage_requests(:enqueued_public_wrong_file)
     response = reject_response(storage_request)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 200, response)
 
     @job.perform(ap_object)
 
@@ -42,7 +42,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
 
     enqueued_storage_requests.each  do |storage_request|
       response = reject_response(storage_request)
-      stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 200, response)
+      stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 200, response)
     end
 
     assert_no_enqueued_jobs do
@@ -85,7 +85,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
 
     storage_request = storage_requests(:enqueued_unknown_object)
     response = reject_response(storage_request)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 204, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 204, response)
 
     assert_no_enqueued_jobs do
       @job.perform(ap_object)
@@ -100,7 +100,7 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
     storage_request = storage_requests(:enqueued_unknown_object)
 
     response = reject_response(storage_request)
-    stub = stub_request_to(@server, :post, "/fasp/rms/v0/hooks/reject", 204, response)
+    stub = stub_request_to(@server, :post, "/rms/v0/hooks/reject", 204, response)
 
     [ 401, 403, 404, 410 ].each do |code|
       storage_request.update!(state: :enqueued)
