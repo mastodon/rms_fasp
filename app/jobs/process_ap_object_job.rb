@@ -27,7 +27,7 @@ class ProcessApObjectJob < ApplicationJob
     if actor?(object_json)
       @ap_object.update!(
         public: true,
-        media_urls: [ object_json["icon"], object_json["image"] ].compact
+        media_urls: [ image_url(object_json["icon"]), image_url(object_json["image"]) ].compact
       )
       true
     elsif publicly_addressed_object?(object_json)
@@ -70,5 +70,12 @@ class ProcessApObjectJob < ApplicationJob
     @ap_object.storage_requests.enqueued.each do |storage_request|
       storage_request.reject!(message)
     end
+  end
+
+  def image_url(json)
+    return unless json
+    return json if json.is_a?(String)
+
+    json["url"]
   end
 end

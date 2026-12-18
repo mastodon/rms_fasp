@@ -150,7 +150,10 @@ class ProcessApObjectJobTest < ActiveJob::TestCase
       type: "Person",
       inbox: "#{id}/inbox",
       outbox: "#{id}/outbox",
-      icon: "https://fedi.example.com/attachments/1.png"
+      icon: {
+        type: "Image",
+        url: "https://fedi.example.com/attachments/1.png"
+      }
     }
   end
 
